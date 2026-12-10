@@ -1,0 +1,129 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+
+enum EstadoTarea {
+  PENDIENTE
+  EN_PROCESO
+  FINALIZADA
+}
+
+abstract class Empleado {
+  # idEmpleado : String
+  # nombre : String
+  # tarifaHora : double
+  # disponible : boolean
+  + Empleado(idEmpleado : String, nombre : String, tarifaHora : double, disponible : boolean)
+  + calcularCosteJornada(horas : int) : double
+  + {abstract} mostrarFicha() : void
+  + {abstract} puedeAsignarseAProyecto(proyectosActuales : int) : boolean
+  + getIdEmpleado() : String
+  + getNombre() : String
+  + getTarifaHora() : double
+  + isDisponible() : boolean
+  + setDisponible(disponible : boolean) : void
+}
+
+class DesarrolladorJunior {
+  - tutorAsignado : DesarrolladorSenior
+  - proyectoAsignado : ProyectoSoftware
+  + DesarrolladorJunior(idEmpleado : String, nombre : String, tarifaHora : double, disponible : boolean, tutorAsignado : DesarrolladorSenior)
+  + mostrarFicha() : void
+  + puedeAsignarseAProyecto(proyectosActuales : int) : boolean
+  + getProyectoAsignado() : ProyectoSoftware
+  + setProyectoAsignado(proyectoAsignado : ProyectoSoftware) : void
+  + getTutorAsignado() : DesarrolladorSenior
+}
+
+class DesarrolladorSenior {
+  - plusEspecialidad : double
+  - listaProyectos : ArrayList<ProyectoSoftware>
+  + DesarrolladorSenior(idEmpleado : String, nombre : String, tarifaHora : double, disponible : boolean, plusEspecialidad : double)
+  + calcularCosteJornada(horas : int) : double
+  + mostrarFicha() : void
+  + puedeAsignarseAProyecto(proyectosActuales : int) : boolean
+  + agregarProyecto(proyecto : ProyectoSoftware) : void
+  + getPlusEspecialidad() : double
+  + getListaProyectos() : ArrayList<ProyectoSoftware>
+}
+
+class ProjectManager {
+  - plusGestion : double
+  - listaProyectosLiderados : ArrayList<ProyectoSoftware>
+  + ProjectManager(idEmpleado : String, nombre : String, tarifaHora : double, disponible : boolean, plusGestion : double)
+  + calcularCosteJornada(horas : int) : double
+  + aprobarPresupuesto(proyecto : ProyectoSoftware) : void
+  + evaluarRiesgoProyecto(proyecto : ProyectoSoftware) : void
+  + mostrarFicha() : void
+  + puedeAsignarseAProyecto(proyectosActuales : int) : boolean
+  + agregarProyectoLiderado(proyecto : ProyectoSoftware) : void
+  + getPlusGestion() : double
+  + getListaProyectosLiderados() : ArrayList<ProyectoSoftware>
+}
+
+class Tarea {
+  - codigo : String
+  - descripcion : String
+  - horasEstimadas : int
+  - horasReales : int
+  - estado : EstadoTarea
+  - empleadoAsignado : Empleado
+  + Tarea(codigo : String, descripcion : String, horasEstimadas : int)
+  + imputarHoras(horas : int) : void
+  + asignarEmpleado(emp : Empleado) : void
+  + calcularCosteTarea() : double
+  + getCodigo() : String
+  + getDescripcion() : String
+  + getHorasEstimadas() : int
+  + getHorasReales() : int
+  + getEstado() : EstadoTarea
+  + setEstado(estado : EstadoTarea) : void
+  + getEmpleadoAsignado() : Empleado
+}
+
+class ProyectoSoftware {
+  - nombreProyecto : String
+  - cliente : String
+  - presupuestoMaximo : double
+  - managerResponsable : ProjectManager
+  - equipoTrabajo : ArrayList<Empleado>
+  - listaTareas : ArrayList<Tarea>
+  + ProyectoSoftware(nombreProyecto : String, cliente : String, presupuestoMaximo : double, managerResponsable : ProjectManager)
+  + agregarEmpleado(emp : Empleado) : boolean
+  + agregarTarea(tarea : Tarea) : void
+  + calcularCosteTotal() : double
+  + calcularProgreso() : double
+  + generarInforme() : void
+  + getNombreProyecto() : String
+  + getPresupuestoMaximo() : double
+}
+
+' Relaciones de Herencia
+Empleado <|-- DesarrolladorJunior
+Empleado <|-- DesarrolladorSenior
+Empleado <|-- ProjectManager
+
+' Relaciones de Asociación y Composición
+ProyectoSoftware "1" *-- "0..*" Tarea : contiene
+ProyectoSoftware "0..*" o-- "0..*" Empleado : equipoTrabajo
+ProyectoSoftware "0..*" --> "1" ProjectManager : lidera
+Tarea "0..*" --> "0..1" Empleado : asignada a
+Tarea "0..*" --> "1" EstadoTarea : estado
+DesarrolladorJunior "0..1" --> "0..1" ProyectoSoftware : proyectoAsignado
+DesarrolladorJunior "0..*" --> "1" DesarrolladorSenior : tutorizado por
+
+' Notas obligatorias del enunciado
+note right of DesarrolladorJunior
+  <b>Restricción Junior:</b>
+  Solo puede estar asignado a
+  1 proyecto activo simultáneamente.
+end note
+
+note bottom of DesarrolladorSenior
+  <b>Regla Senior / Project Manager:</b>
+  Permiten asignación múltiple en
+  varios proyectos simultáneamente.
+end note
+
+@enduml
+```[cite: 1, 3, 4, 5, 6, 7, 8, 9, 12]
