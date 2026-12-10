@@ -1,0 +1,104 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+
+enum EstadoTarea {
+  PENDIENTE
+  EN_PROCESO
+  FINALIZADA
+}
+
+abstract class Empleado {
+  # idEmpleado : String
+  # nombre : String
+  # tarifaHora : double
+  # disponible : boolean
+  + Empleado(idEmpleado : String, nombre : String, tarifaHora : double, disponible : boolean)
+  + calcularCosteJornada(horas : int) : double
+  + {abstract} mostrarFicha() : void
+  + {abstract} puedeAsignarseAProyecto(proyectosActuales : int) : boolean
+}
+
+class DesarrolladorJunior {
+  - tutorAsignado : DesarrolladorSenior
+  - proyectoAsignado : ProyectoSoftware
+  + DesarrolladorJunior(idEmpleado : String, nombre : String, tarifaHora : double, disponible : boolean, tutorAsignado : DesarrolladorSenior)
+  + mostrarFicha() : void
+  + puedeAsignarseAProyecto(proyectosActuales : int) : boolean
+}
+
+class DesarrolladorSenior {
+  - plusEspecialidad : double
+  - listaProyectos : ArrayList<ProyectoSoftware>
+  + DesarrolladorSenior(idEmpleado : String, nombre : String, tarifaHora : double, disponible : boolean, plusEspecialidad : double)
+  + calcularCosteJornada(horas : int) : double
+  + mostrarFicha() : void
+  + puedeAsignarseAProyecto(proyectosActuales : int) : boolean
+}
+
+class ProjectManager {
+  - plusGestion : double
+  - listaProyectosLiderados : ArrayList<ProyectoSoftware>
+  + ProjectManager(idEmpleado : String, nombre : String, tarifaHora : double, disponible : boolean, plusGestion : double)
+  + aprobarPresupuesto() : void
+  + evaluarRiesgoProyecto() : void
+  + mostrarFicha() : void
+  + puedeAsignarseAProyecto(proyectosActuales : int) : boolean
+}
+
+class Tarea {
+  - codigo : String
+  - descripcion : String
+  - horasEstimadas : int
+  - horasReales : int
+  - estado : EstadoTarea
+  - empleadoAsignado : Empleado
+  + Tarea(codigo : String, descripcion : String, horasEstimadas : int)
+  + imputarHoras(horas : int) : void
+  + asignarEmpleado(emp : Empleado) : void
+  + calcularCosteTarea() : double
+}
+
+class ProyectoSoftware {
+  - nombreProyecto : String
+  - cliente : String
+  - presupuestoMaximo : double
+  - managerResponsable : ProjectManager
+  - equipoTrabajo : ArrayList<Empleado>
+  - listaTareas : ArrayList<Tarea>
+  + ProyectoSoftware(nombreProyecto : String, cliente : String, presupuestoMaximo : double, managerResponsable : ProjectManager)
+  + agregarEmpleado(emp : Empleado) : boolean
+  + agregarTarea(tarea : Tarea) : void
+  + calcularCosteTotal() : double
+  + calcularProgreso() : double
+  + generarInforme() : void
+}
+
+' Relaciones de Herencia
+Empleado <|-- DesarrolladorJunior
+Empleado <|-- DesarrolladorSenior
+Empleado <|-- ProjectManager
+
+' Relaciones de Asociación y Composición
+ProyectoSoftware "1" *-- "0..*" Tarea : contiene
+ProyectoSoftware "0..*" o-- "1..*" Empleado : equipoTrabajo
+ProyectoSoftware "0..*" --> "1" ProjectManager : lidera
+Tarea "0..*" --> "0..1" Empleado : asignada a
+Tarea "0..*" --> "1" EstadoTarea : estado
+DesarrolladorJunior "0..1" --> "0..1" ProyectoSoftware : proyectoAsignado
+DesarrolladorJunior "0..*" --> "1" DesarrolladorSenior : tutorizado por
+
+' Notas obligatorias del enunciado
+note right of DesarrolladorJunior
+  <b>Restricción Junior:</b>
+  Solo puede estar asignado a
+  1 proyecto activo simultáneamente.
+end note
+
+note bottom of DesarrolladorSenior
+  <b>Regla Senior / Project Manager:</b>
+  Permiten asignación múltiple en
+  varios proyectos simultáneamente.
+end note
+
+@enduml
